@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SPECTACLE TO CONTACT LENS CALCULATOR TOOL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+      :root {
+        --fg: #111;
+        --muted: #666;
+        --green: #0b8f38;
+        --orange: #c97700;
+        --red: #b00020;
+        --border: #ddd;
+        --bg: #fafafa;
+
+        /* Availability tints */
+        --tint-green: rgba(11, 143, 56, 0.10);
+        --tint-orange: rgba(201, 119, 0, 0.10);
+        --tint-red: rgba(176, 0, 32, 0.10);
+
+        /* Company accents */
+        --cooper: #6a4dd2;   /* CooperVision */
+        --alcon:  #0072ce;   /* Alcon */
+        --jnj:    #d81b24;   /* J&J Vision */
+        --bal:    #009e73;   /* Bausch + Lomb */
+      }
+
+      html, body { margin: 0; padding: 0; background: #fff; color: var(--fg); }
+      body {
+        font-family: 'Inter', sans-serif;
+        padding: 20px;
+      }
+
+      h1, h2, h3 { margin: 0 0 12px; }
+      h1 { 
+        font-size: 28px; 
+        font-weight: 700; 
+        text-align: center;
+      }
+      h2 { font-size: 18px; margin-top: 2px; }
+      fieldset { border: 1px solid var(--border); padding: 12px; border-radius: 10px; background: #fff; }
+      legend { padding: 0 6px; font-weight: 600; }
+
+      input, select, button {
+        font: inherit;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--fg);
+        outline: none;
+      }
+      input:focus, select:focus, button:focus { border-color: #999; box-shadow: 0 0 0 2px rgba(0,0,0,0.05); }
+      input[type="number"] { width: 120px; }
+
+      .eye-grid { display: flex; gap: 24px; flex-wrap: wrap; }
+      .eye { flex: 1 1 360px; min-width: 340px; }
+      .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+      .row label { min-width: 60px; color: var(--muted); font-weight: 600; }
+      .row small { color: var(--muted); }
+
+      .mf-row { margin-top: 12px; }
+      .actions { margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .small { font-size: 12px; color: var(--muted); }
+
+      .filters { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .filters strong { margin-right: 6px; }
+
+      .results-summary {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--fg);
+        font-size: 14px;
+      }
+
+      .results-grid { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+      .result-col { flex: 1 1 520px; min-width: 380px; }
+      .result-col h2 { display: flex; align-items: center; gap: 8px; }
+
+      .final { margin-top: 8px; font-weight: 700; }
+      .se { color: var(--muted); margin-top: 2px; }
+
+      .brands { margin-top: 8px; }
+      .muted { color: var(--muted); }
+
+      /* ====== New Cards UI ====== */
+      .brand-card {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+      }
+      .brand-card.tint-green { background: var(--tint-green); }
+      .brand-card.tint-orange { background: var(--tint-orange); }
+      .brand-card.tint-red { background: var(--tint-red); }
+
+      .card-accent {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+      }
+      .company-cooper .card-accent { background: var(--cooper); }
+      .company-alcon  .card-accent { background: var(--alcon); }
+      .company-jnj    .card-accent { background: var(--jnj); }
+      .company-bal    .card-accent { background: var(--bal); }
+
+      .card-head {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: baseline;
+        margin-bottom: 6px;
+      }
+      .company-line {
+        display: flex; gap: 10px; align-items: baseline;
+      }
+      .company-label {
+        font-size: 12px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase;
+        opacity: 0.85;
+      }
+      .modality-label {
+        font-size: 12px; color: var(--muted);
+      }
+      .brand-title {
+        font-weight: 700; font-size: 16px; margin: 2px 0 6px;
+      }
+
+      .pill {
+        display: inline-flex; align-items: center;
+        padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 12px;
+        border: 1px solid transparent; white-space: nowrap;
+      }
+      .pill.green  { color: var(--green);  border-color: var(--green);  background: #ffffffb3; }
+      .pill.orange { color: var(--orange); border-color: var(--orange); background: #ffffffb3; }
+      .pill.red    { color: var(--red);    border-color: var(--red);    background: #ffffffb3; }
+
+      .rx-line { color: #222; font-weight: 600; }
+      .subtle { font-size: 12px; color: var(--muted); }
+
+      /* Info details */
+      .info-row {
+        margin-top: 6px;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .info-btn {
+        background: #fff; border: 1px solid var(--border);
+        border-radius: 999px; padding: 2px 8px; font-size: 12px; cursor: pointer;
+      }
+      .info-btn:hover { background: #fafafa; }
+      .info-body { margin-top: 6px; font-style: italic; color: var(--muted); display: none; }
+      .info-body.open { display: block; }
+
+      /* Paired MF section */
+      #mfPairsSection { margin-top: 18px; }
+      #mfPairsSection h2 { margin-bottom: 8px; }
+      .mf-pairs { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      .mf-pair-card .pair-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      }
+      .eye-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 12px;
+        border: 1px solid var(--border); background: #fff;
+      }
+
+      /* Sticky filters (subtle) on wider screens */
+      @media (min-width: 900px) {
+        .filters { position: sticky; top: 10px; z-index: 5; background: #fff; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); }
+      }
+
+      /* Highlighted button */
+      button[type="submit"], button[type="button"] {
+        background: #fff9c4;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button[type="submit"]:hover, button[type="button"]:hover {
+        background: #fff59d;
+      }
+
+      /* Keep existing classes for compatibility */
+      .brand-result { display:none } /* legacy class: hidden now */
+
+      /* Footer */
+      footer {
+        margin-top: 30px;
+        text-align: right;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* ====== 📱 Mobile-Friendly Results Layout ====== */
+      @media (max-width: 700px) {
+        .eye-grid {
+          flex-direction: column; /* inputs stack vertically */
+        }
+        .results-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr; /* keep R + L side by side */
+          gap: 16px;
+        }
+        .result-col { 
+          min-width: 0; /* prevents horizontal scrolling */
+        }
+      }
+
+      @media (max-width: 500px) {
+        .row { 
+          flex-direction: column; 
+          align-items: flex-start; 
+        }
+        .row label { 
+          min-width: auto; 
+          margin-bottom: 4px; 
+        }
+        input[type="number"], 
+        input[type="text"], 
+        select { 
+          width: 100%; 
+        }
+        h1 { font-size: 22px; }
+        h2 { font-size: 16px; }
+        button { width: 100%; }
+
+        .results-grid {
+          grid-template-columns: 1fr 1fr; /* still 2 columns, tighter gap */
+          gap: 12px;
+        }
+        .brand-card { padding: 8px 10px; }
+        .brand-title { font-size: 15px; }
+      }
+  </style>
+</head>
+<body>
+  <h1>Spectacle to Contact Lens Calculator Tool</h1>
+
+<form id="calcForm" autocomplete="off">
+  <div class="eye-grid">
+    <fieldset class="eye">
+      <legend>Right Eye</legend>
+      <div class="row">
+        <label>SPH</label>
+        <input name="r_sph" type="number" step="0.25" class="step025" inputmode="decimal" />
+        <label>CYL</label>
+        <input name="r_cyl" type="text" class="cyl-input" inputmode="decimal" autocomplete="off" />
+        <label>AXIS</label>
+        <input name="r_axis" type="number" min="1" max="180" step="1" class="axis" inputmode="numeric" />
+      </div>
+      <div id="rFinal" class="final"></div>
+      <div id="rSE" class="se"></div>
+    </fieldset>
+
+    <fieldset class="eye">
+      <legend>Left Eye</legend>
+      <div class="row">
+        <label>SPH</label>
+        <input name="l_sph" type="number" step="0.25" class="step025" inputmode="decimal" />
+        <label>CYL</label>
+        <input name="l_cyl" type="text" class="cyl-input" inputmode="decimal" autocomplete="off" />
+        <label>AXIS</label>
+        <input name="l_axis" type="number" min="1" max="180" step="1" class="axis" inputmode="numeric" />
+      </div>
+      <div id="lFinal" class="final"></div>
+      <div id="lSE" class="se"></div>
+    </fieldset>
+  </div>
+</form>
+
+  <fieldset class="mf-row">
+    <legend>Multifocal</legend>
+    <div class="row">
+      <label>ADD</label>
+      <select name="add" id="add">
+        <option value="">--</option>
+        <option>+0.50</option><option>+0.75</option><option>+1.00</option>
+        <option>+1.25</option><option>+1.50</option><option>+1.75</option>
+        <option>+2.00</option><option>+2.25</option><option>+2.50</option>
+        <option>+2.75</option><option>+3.00</option>
+      </select>
+      <label style="min-width:100px;">Dominant Eye</label>
+      <select name="dominant" id="dom">
+        <option value="">--</option>
+        <option value="R">R</option>
+        <option value="L">L</option>
+      </select>
+      <small>(Entering these details will enable MF matching and provide the starting lenses based on each brand’s fitting guide)</small>
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" id="calcBtn">Calculate &amp; Match</button>
+    <button type="reset" id="resetBtn">Reset</button>
+    <span class="small">Vertex 12&nbsp;mm; steps/axes per brand database.</span>
+  </div>
+
+  <div class="filters">
+    <strong>Filters:</strong>
+    <label class="small">Availability</label>
+    <select id="filterAvailability">
+      <option value="">All</option>
+      <option value="green">PERFECT MATCH</option>
+      <option value="orange">SLIGHT MODIFICATION</option>
+      <option value="red">NOT IN RANGE</option>
+    </select>
+
+    <label class="small">Brand</label>
+    <select id="filterBrand"><option value="">All</option></select>
+
+    <label class="small">Modality</label>
+    <select id="filterModality"><option value="">All</option></select>
+
+    <label class="small">Company</label>
+    <select id="filterCompany"><option value="">All</option></select>
+  </div>
+</form>
+
+  <div class="results-grid">
+    <div class="result-col">
+      <h2>Right Eye Brand Matches</h2>
+      <div class="brands" id="rBrands"></div>
+    </div>
+    <div class="result-col">
+      <h2>Left Eye Brand Matches</h2>
+      <div class="brands" id="lBrands"></div>
+    </div>
+  </div>
+
+  <footer>
+    developed to hopefully make your life a little bit easier. – Leo Cho
+  </footer>
+
+  <script>
+  /* ==========================================================
+     PART B: CONTACT LENS BRAND DATABASES
+     - CooperVision
+     - Alcon
+     - Johnson & Johnson Vision (ACUVUE)
+     - Bausch + Lomb
+     ========================================================== */
+
+  /* Utility axis lists */
+  const AX_FULL_10 = [10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180];
+  const AX_FULL_5  = Array.from({length:36},(_,i)=> (i*5)+5); // 5..180
+
+  /* ------------- Database schema ------------- 
+     Every brand object has:
+       company, name, modality, type
+       sphere: {min, max [, min2, max2]}
+       sphereSteps: [ {range:[min,max], step}, ... ]
+       excludePlano?: true
+       excludePowers?: [numbers]
+     Spherical brands: as above
+     Toric brands (simple):
+       toric: { cyls:[...], axes:[...]}
+     Toric brands (complex grouped):
+       complexGroups: [
+         { min:Number, max:Number, step:Number,
+           cylAxes: { "<cyl1>,<cyl2>,...":[axes...], "<cylX>":[axes...] }
+         }, ...
+       ]
+     Multifocal:
+       multifocal: {
+         designs:[...],
+         fitRules:[ {addMin?, addMax?, dominant, nonDominant} ],
+         addQuarter?: true // (Alcon: +0.25 to both lenses)
+       }
+  --------------------------------------------- */
+
+  const brands = [
+
+    /* ======================
+       COOPERVISION — SPHERICAL
+       ====================== */
+    {
+      company: "CooperVision",
+      name: "MyDay",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 },
+        { range: [0.25, 5.00], step: 0.25 },
+        { range: [5.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true
+    },
+    {
+      company: "CooperVision",
+      name: "clariti 1 day",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -10.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, 0.25]
+    },
+    {
+      company: "CooperVision",
+      name: "MiSight",
+      modality: "Daily (Myopia Management)",
+      type: "Spherical",
+      sphere: { min: -10.00, max: -0.25 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 }
+      ],
+      excludePlano: true
+    },
+    {
+      company: "CooperVision",
+      name: "cAir",
+      modality: "Fortnightly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity XR",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -20.00, max: 15.00 },
+      sphereSteps: [
+	{ range: [-20.00, -12.50], step: 0.50 },
+	{ range: [8.50, 15.00], step: 0.50}
+      ],
+      isExtendedRange: true,
+      notes: "Extended range only; no availability between -12.25 and +8.25"
+    },
+
+    /* ======================
+       COOPERVISION — TORIC
+       ====================== */
+    {
+      company: "CooperVision",
+      name: "MyDay Toric",
+      modality: "Daily",
+      type: "Toric",
+      sphere: { min: -10.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, 0.00], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      toric: { cyls: [-0.75, -1.25, -1.75, -2.25], axes: AX_FULL_10 }
+    },
+    {
+      company: "CooperVision",
+      name: "clariti 1 day Toric",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        {
+          min: -9.00, max: -6.50, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,60,70,80,90,100,110,120,160,170,180],
+            "-2.25": [10,20,90,160,170,180]
+          }
+        },
+        {
+          min: -6.00, max: 0.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        {
+          min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    },
+    {
+      company: "CooperVision",
+      name: "cAir Toric",
+      modality: "Fortnightly",
+      type: "Toric",
+      sphere: { min: -10.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, 0.00], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      toric: { cyls: [-0.75, -1.25, -1.75, -2.25], axes: AX_FULL_10 }
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity Toric",
+      modality: "Monthly",
+      type: "Toric",
+      sphere: { min: -10.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, 0.00], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      toric: { cyls: [-0.75, -1.25, -1.75, -2.25], axes: AX_FULL_10 }
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity XR Toric",
+      modality: "Monthly",
+      type: "Toric",
+      complexGroups: [
+        { min: -20.00, max: -10.50, step: 0.50,
+          cylAxes: { "-0.75,-1.25,-1.75,-2.25": AX_FULL_5 } },
+        { min: 8.50, max: 20.00, step: 0.50,
+          cylAxes: { "-0.75,-1.25,-1.75,-2.25": AX_FULL_5 } },
+        { min: -20.00, max: -6.50, step: 0.50,
+          cylAxes: { "-2.75,-3.25,-3.75,-4.25,-4.75,-5.25,-5.75": AX_FULL_5 } },
+        { min: -6.00, max: 6.00, step: 0.25,
+          cylAxes: { "-2.75,-3.25,-3.75,-4.25,-4.75,-5.25,-5.75": AX_FULL_5 } },
+        { min: 6.50, max: 20.00, step: 0.50,
+          cylAxes: { "-2.75,-3.25,-3.75,-4.25,-4.75,-5.25,-5.75": AX_FULL_5 } }
+      ]
+    },
+
+    /* ======================
+       COOPERVISION — MULTIFOCAL
+       ====================== */
+    {
+      company: "CooperVision",
+      name: "MyDay Multifocal",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -10.50], step: 0.50 },
+        { range: [-10.00, 8.00], step: 0.25 }
+      ],
+      multifocal: {
+        designs: ["LOW","MED","HIGH"],
+        fitRules: [
+          { addMax: 1.25, dominant: "LOW", nonDominant: "LOW" },
+          { addMin: 1.50, addMax: 1.75, dominant: "LOW", nonDominant: "MED" },
+          { addMin: 2.00, dominant: "LOW", nonDominant: "HIGH" }
+        ]
+      }
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity Multifocal",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 }
+      ],
+      excludePlano: true,
+      multifocal: {
+        designs: ["D","N"],
+        fitRules: [
+          { addMax: 1.75, dominant: "D", nonDominant: "D" },
+          { addMin: 2.00, dominant: "D", nonDominant: "N" }
+        ]
+      }
+    },
+    {
+      company: "CooperVision",
+      name: "Biofinity Toric Multifocal",
+      modality: "Monthly",
+      type: "Multifocal Toric",
+      sphere: { min: -10.00, max: 10.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, 0.00], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 10.00], step: 0.50 }
+      ],
+      excludePlano: true,
+      toric: { cyls: [-0.75,-1.25,-1.75,-2.25,-2.75,-3.25,-3.75,-4.25,-4.75,-5.25,-5.75], axes: AX_FULL_5 },
+      multifocal: {
+        designs: ["D","N"],
+        fitRules: [
+          { addMax: 1.75, dominant: "D", nonDominant: "D" },
+          { addMin: 2.00, dominant: "D", nonDominant: "N" }
+        ]
+      }
+    },
+
+    /* ======================
+       ALCON — SPHERICAL
+       ====================== */
+    {
+      company: "Alcon",
+      name: "DAILIES TOTAL1",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, +0.25]
+    },
+    {
+      company: "Alcon",
+      name: "PRECISION1",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, +0.25]
+    },
+    {
+      company: "Alcon",
+      name: "TOTAL30",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -8.50], step: 0.50 },
+        { range: [-8.00, -0.25], step: 0.25 },
+        { range: [0.25, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true
+    },
+    {
+      company: "Alcon",
+      name: "Air Optix plus HydraGlyde",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -8.50], step: 0.50 },
+        { range: [-8.00, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ]
+    },
+
+    /* ======================
+       ALCON — TORIC
+       ====================== */
+    {
+      company: "Alcon",
+      name: "DAILIES TOTAL1 for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        {
+          min: +0.25, max: +4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180],
+            "-2.25": [10,20,160,170,180]
+          }
+        },
+        {
+          min: -6.00, max: 0.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        {
+          min: -6.50, max: -8.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180],
+            "-2.25": [10,20,160,170,180]
+          }
+        }
+      ]
+    },
+    {
+      company: "Alcon",
+      name: "PRECISION1 for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        {
+          min: -8.00, max: +4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180],
+            "-2.25": [10,20,160,170,180]
+          }
+        },
+        { min: -8.00, max: -6.50, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    },
+    {
+      company: "Alcon",
+      name: "TOTAL30 for Astigmatism",
+      modality: "Monthly",
+      type: "Toric",
+      complexGroups: [
+        { min: -10.00, max: +8.00, step: 0.25,
+          cylAxes: { "-0.75,-1.25,-1.75,-2.25": AX_FULL_10 } },
+        { min: -10.00, max: -6.50, step: 0.50,
+          cylAxes: { "-0.75,-1.25,-1.75,-2.25": AX_FULL_10 } },
+        { min: +6.50, max: +8.00, step: 0.50,
+          cylAxes: { "-0.75,-1.25,-1.75,-2.25": AX_FULL_10 } },
+        { min: 0.00, max: +4.00, step: 1.00,
+          cylAxes: { "-2.75": [10,20,30,70,80,90,100,110,150,160,170,180] } },
+        { min: -6.00, max: -0.50, step: 0.50,
+          cylAxes: { "-2.75": [10,20,30,70,80,90,100,110,150,160,170,180] } }
+      ]
+    },
+    {
+      company: "Alcon",
+      name: "Air Optix plus HydraGlyde for Astigmatism",
+      modality: "Monthly",
+      type: "Toric",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-10.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ],
+      toric: { cyls: [-0.75, -1.25, -1.75, -2.25], axes: AX_FULL_10 }
+    },
+
+    /* ======================
+       ALCON — MULTIFOCAL
+       ====================== */
+    {
+      company: "Alcon",
+      name: "DAILIES TOTAL1 Multifocal",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LO","MED","HI"],
+        fitRules: [
+          { addMax: 1.25, dominant: "LO",  nonDominant: "LO"  },
+          { addMin: 1.50, addMax: 2.00, dominant: "MED", nonDominant: "MED" },
+          { addMin: 2.25, addMax: 2.50, dominant: "HI",  nonDominant: "HI"  }
+        ],
+        addQuarter: true
+      }
+    },
+    {
+      company: "Alcon",
+      name: "TOTAL30 Multifocal",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LO","MED","HI"],
+        fitRules: [
+          { addMax: 1.25, dominant: "LO",  nonDominant: "LO"  },
+          { addMin: 1.50, addMax: 2.00, dominant: "MED", nonDominant: "MED" },
+          { addMin: 2.25, addMax: 2.50, dominant: "HI",  nonDominant: "HI"  }
+        ],
+        addQuarter: true
+      }
+    },
+    {
+      company: "Alcon",
+      name: "Air Optix plus HydraGlyde Multifocal",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LO","MED","HI"],
+        fitRules: [
+          { addMax: 1.25, dominant: "LO",  nonDominant: "LO"  },
+          { addMin: 1.50, addMax: 2.00, dominant: "MED", nonDominant: "MED" },
+          { addMin: 2.25, addMax: 2.50, dominant: "HI",  nonDominant: "HI"  }
+        ],
+        addQuarter: true
+      }
+    },
+
+    /* ======================
+       JOHNSON & JOHNSON VISION (ACUVUE) — SPHERICAL
+       ====================== */
+    {
+      company: "J&J Vision",
+      name: "1-DAY ACUVUE DEFINE",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -9.00, max: 1.00 },
+      sphereSteps: [
+        { range: [-9.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.25], step: 0.25 },
+        { range: [0.00, 1.00], step: 0.50 }
+      ],
+      // includes plano
+    }, /* :contentReference[oaicite:1]{index=1} */
+    {
+      company: "J&J Vision",
+      name: "1-DAY ACUVUE MOIST",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, +0.25]
+    }, /* :contentReference[oaicite:2]{index=2} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS 1-DAY",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, +0.25]
+    }, /* :contentReference[oaicite:3]{index=3} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS MAX 1-DAY",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      // plano included
+      excludePowers: [-0.25, +0.25]
+    }, /* :contentReference[oaicite:4]{index=4} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS (Fortnightly)",
+      modality: "Fortnightly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      // plano included
+      excludePowers: [-0.25, +0.25]
+    }, /* :contentReference[oaicite:5]{index=5} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE VITA",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 8.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, -0.50], step: 0.25 },
+        { range: [0.50, 6.00], step: 0.25 },
+        { range: [6.50, 8.00], step: 0.50 }
+      ],
+      excludePlano: true,
+      excludePowers: [-0.25, +0.25]
+    }, /* :contentReference[oaicite:6]{index=6} */
+
+    /* ======================
+       J&J (ACUVUE) — TORIC
+       ====================== */
+    {
+      company: "J&J Vision",
+      name: "1-DAY ACUVUE MOIST for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        { min: 0.00, max: -6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: -6.50, max: -9.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    }, /* :contentReference[oaicite:7]{index=7} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS 1-DAY for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        { min: 0.00, max: -6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: -6.50, max: -9.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    }, /* :contentReference[oaicite:8]{index=8} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS MAX 1-DAY for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        { min: 0.00, max: -6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: -6.50, max: -9.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    }, /* :contentReference[oaicite:9]{index=9} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE VITA for Astigmatism",
+      modality: "Monthly",
+      type: "Toric",
+      complexGroups: [
+        { min: 0.00, max: -6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: -6.50, max: -9.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180]
+          }
+        }
+      ]
+    }, /* :contentReference[oaicite:10]{index=10} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS (Fortnightly) for Astigmatism",
+      modality: "Fortnightly",
+      type: "Toric",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-9.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ],
+      toric: { cyls: [-0.75,-1.25,-1.75,-2.25,-2.75], axes: AX_FULL_10 }
+    }, /* :contentReference[oaicite:11]{index=11} */
+
+    /* ======================
+       J&J (ACUVUE) — MULTIFOCAL
+       ====================== */
+    {
+      company: "J&J Vision",
+      name: "1-DAY ACUVUE MOIST MULTIFOCAL",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [{ range: [-9.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","MID","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.25, dominant: "LOW", nonDominant: "LOW" },
+          { addMin: 1.50, addMax: 1.75, dominant: "MID", nonDominant: "MID" },
+          { addMin: 2.00,               dominant: "MID", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:12]{index=12} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS MAX 1-DAY MULTIFOCAL",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [{ range: [-9.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","MID","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.25, dominant: "LOW", nonDominant: "LOW" },
+          { addMin: 1.50, addMax: 1.75, dominant: "MID", nonDominant: "MID" },
+          { addMin: 2.00,               dominant: "MID", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:13]{index=13} */
+    {
+      company: "J&J Vision",
+      name: "ACUVUE OASYS MULTIFOCAL",
+      modality: "Fortnightly",
+      type: "Multifocal",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [{ range: [-9.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","MID","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.25, dominant: "LOW", nonDominant: "LOW" },
+          { addMin: 1.50, addMax: 1.75, dominant: "MID", nonDominant: "MID" },
+          { addMin: 2.00,               dominant: "MID", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:14]{index=14} */
+
+    /* ======================
+       BAUSCH + LOMB — SPHERICAL
+       ====================== */
+    {
+      company: "Bausch + Lomb",
+      name: "ULTRA ONE DAY",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ]
+    }, /* :contentReference[oaicite:15]{index=15} */
+    {
+      company: "Bausch + Lomb",
+      name: "Biotrue ONEday",
+      modality: "Daily",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ],
+      excludePlano: true
+    }, /* :contentReference[oaicite:16]{index=16} */
+    {
+      company: "Bausch + Lomb",
+      name: "ULTRA (monthly)",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ]
+    }, /* :contentReference[oaicite:17]{index=17} */
+    {
+      company: "Bausch + Lomb",
+      name: "PureVision",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ]
+    }, /* :contentReference[oaicite:18]{index=18} */
+    {
+      company: "Bausch + Lomb",
+      name: "PureVision2 HD",
+      modality: "Monthly",
+      type: "Spherical",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ]
+    }, /* :contentReference[oaicite:19]{index=19} */
+
+    /* ======================
+       BAUSCH + LOMB — TORIC
+       ====================== */
+    {
+      company: "Bausch + Lomb",
+      name: "Biotrue ONEday for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        { min: 0.00, max: -6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": AX_FULL_10,
+            "-2.25": [10,20,70,80,90,100,110,160,170,180]
+          }
+        },
+        { min: 0.00, max: -6.00, step: 0.50,
+          cylAxes: { "-2.75": [10,20,90,160,170,180] }
+        },
+        { min: -6.50, max: -9.00, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,60,70,80,90,100,110,120,160,170,180],
+            "-2.25": [10,20,90,160,170,180]
+          }
+        },
+        { min: 0.25, max: 4.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75": [10,20,70,80,90,100,110,160,170,180],
+            "-2.25": [10,20,80,90,100,160,170,180]
+          }
+        }
+      ]
+    }, /* :contentReference[oaicite:20]{index=20} */
+    {
+      company: "Bausch + Lomb",
+      name: "SofLens daily for Astigmatism",
+      modality: "Daily",
+      type: "Toric",
+      complexGroups: [
+        { min: -9.00, max: -6.50, step: 0.50,
+          cylAxes: {
+            "-0.75,-1.25,-1.75,-2.25": AX_FULL_10,
+            "-2.75": AX_FULL_10
+          }
+        },
+        { min: -6.00, max: 6.00, step: 0.25,
+          cylAxes: {
+            "-0.75,-1.25,-1.75,-2.25": AX_FULL_10,
+            "-2.75": AX_FULL_10
+          }
+        }
+      ],
+      notes: "PDF lists '2.25' among negative cylinders; interpreted as -2.25."
+    }, /* :contentReference[oaicite:21]{index=21} */
+    {
+      company: "Bausch + Lomb",
+      name: "ULTRA for Astigmatism",
+      modality: "Monthly",
+      type: "Toric",
+      sphere: { min: -12.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-12.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ],
+      toric: { cyls: [-0.75,-1.25,-1.75,-2.25,-2.75], axes: AX_FULL_10 }
+    }, /* :contentReference[oaicite:22]{index=22} */
+    {
+      company: "Bausch + Lomb",
+      name: "PureVision2 HD for Astigmatism",
+      modality: "Monthly",
+      type: "Toric",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [
+        { range: [-9.00, -6.50], step: 0.50 },
+        { range: [-6.00, 6.00], step: 0.25 }
+      ],
+      toric: { cyls: [-0.75,-1.25,-1.75,-2.25], axes: AX_FULL_10 }
+    }, /* :contentReference[oaicite:23]{index=23} */
+
+    /* ======================
+       BAUSCH + LOMB — MULTIFOCAL
+       ====================== */
+    {
+      company: "Bausch + Lomb",
+      name: "ULTRA ONE DAY Multifocal",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.50, dominant: "LOW",  nonDominant: "LOW" },
+          { addMin: 1.75,               dominant: "HIGH", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:24]{index=24} */
+    {
+      company: "Bausch + Lomb",
+      name: "Biotrue ONEday for Presbyopia",
+      modality: "Daily",
+      type: "Multifocal",
+      sphere: { min: -9.00, max: 6.00 },
+      sphereSteps: [{ range: [-9.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.50, dominant: "LOW",  nonDominant: "LOW" },
+          { addMin: 1.75,               dominant: "HIGH", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:25]{index=25} */
+    {
+      company: "Bausch + Lomb",
+      name: "ULTRA for Presbyopia",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.50, dominant: "LOW",  nonDominant: "LOW" },
+          { addMin: 1.75,               dominant: "HIGH", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:26]{index=26} */
+    {
+      company: "Bausch + Lomb",
+      name: "PureVision Multifocal",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.50, dominant: "LOW",  nonDominant: "LOW" },
+          { addMin: 1.75,               dominant: "HIGH", nonDominant: "HIGH" }
+        ]
+      }
+    }, /* :contentReference[oaicite:27]{index=27} */
+    {
+      company: "Bausch + Lomb",
+      name: "PureVision2 for Presbyopia",
+      modality: "Monthly",
+      type: "Multifocal",
+      sphere: { min: -10.00, max: 6.00 },
+      sphereSteps: [{ range: [-10.00, 6.00], step: 0.25 }],
+      multifocal: {
+        designs: ["LOW","HIGH"],
+        fitRules: [
+          { addMin: 0.75, addMax: 1.50, dominant: "LOW",  nonDominant: "LOW" },
+          { addMin: 1.75,               dominant: "HIGH", nonDominant: "HIGH" }
+        ]
+      }
+    } /* :contentReference[oaicite:28]{index=28} */
+
+  ];
+  </script>
+<script>
+// ===== Populate filter dropdowns =====
+function populateFilters() {
+  const brandSelect = document.getElementById("filterBrand");
+  const modalitySelect = document.getElementById("filterModality");
+  const companySelect = document.getElementById("filterCompany");
+
+  // Collect unique sets
+  const brandSet = new Set();
+  const modalitySet = new Set();
+  const companySet = new Set();
+
+  brands.forEach(b => {
+    brandSet.add(`${b.company} - ${b.name}`);
+    modalitySet.add(b.modality);
+    companySet.add(b.company);
+  });
+
+  // Helper to add options
+  function addOptions(select, values) {
+    values.sort().forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  addOptions(brandSelect, Array.from(brandSet));
+  addOptions(modalitySelect, Array.from(modalitySet));
+  addOptions(companySelect, Array.from(companySet));
+}
+
+// Run once on load
+populateFilters();
+</script>
+    <!-- ==========================================================
+       PART C: ENGINE & MATCHING LOGIC
+       ========================================================== -->
+  <script>
+/* ---------- Confetti celebration ---------- */
+function launchConfetti() {
+  const duration = 1200; // confetti lasts 1.2s
+  const end = Date.now() + duration;
+
+  (function frame() {
+    // create particle
+    const particle = document.createElement("div");
+    particle.textContent = "👀";
+    particle.style.position = "fixed";
+    particle.style.zIndex = "9999";
+    particle.style.fontSize = "20px";
+    particle.style.top = "-20px";
+    particle.style.left = Math.random() * 100 + "vw";
+    particle.style.transition = "transform 1s ease, top 1.2s ease";
+    document.body.appendChild(particle);
+
+    // trigger fall
+    requestAnimationFrame(() => {
+      particle.style.top = "100vh";
+      particle.style.transform = `rotate(${Math.random() * 720}deg)`;
+    });
+
+    // cleanup
+    setTimeout(() => particle.remove(), 1200);
+
+    // keep spawning until time ends
+    if (Date.now() < end) {
+      setTimeout(frame, 60);
+    }
+  })();
+}
+  /* ---------- Input enforcement ---------- */
+  function roundQuarter(x){ return Math.round(x/0.25)*0.25; }
+  function clampAxis(val){
+    if (val===''||val==null) return '';
+    let n = Math.round(Number(val));
+    if (!isFinite(n)) return '';
+    if (n <= 0) n = 180;
+    if (n > 180) n = 180;
+    return String(n);
+  }
+  document.querySelectorAll('input.step025').forEach(inp=>{
+    const fix = ()=> {
+      if (inp.value===''||inp.value==null) return;
+      const n = Number(inp.value);
+      if (!isFinite(n)) { inp.value=''; return; }
+      inp.value = roundQuarter(n).toFixed(2);
+    };
+    inp.addEventListener('change', fix);
+    inp.addEventListener('blur', fix);
+  });
+  document.querySelectorAll('input.axis').forEach(inp=>{
+    const fix = ()=> { inp.value = clampAxis(inp.value); };
+    inp.addEventListener('change', fix);
+    inp.addEventListener('blur', fix);
+  });
+
+// --- Force CYL inputs to negative & quarter steps ---
+document.querySelectorAll(".cyl-input").forEach(inp => {
+  inp.addEventListener("blur", () => {
+    let v = inp.value.trim();
+    if (v === "") return;
+    let n = parseFloat(v);
+    if (isNaN(n)) { inp.value = ""; return; }
+    if (n > 0) n = -Math.abs(n); // force negative
+    // round to nearest 0.25
+    n = Math.round(n / 0.25) * 0.25;
+    inp.value = n.toFixed(2);
+  });
+});
+
+// --- Ensure Calculate button always runs ---
+document.getElementById("calcBtn").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.getElementById("calcForm").dispatchEvent(
+    new Event("submit", { cancelable: true })
+  );
+});
+
+// --- Force CYL inputs to default negative ---
+["r_cyl", "l_cyl"].forEach(id => {
+  const el = document.querySelector(`[name=${id}]`);
+  if (el) {
+    el.addEventListener("blur", () => {
+      if (el.value && parseFloat(el.value) > 0) {
+        el.value = -Math.abs(parseFloat(el.value)).toFixed(2);
+      }
+    });
+  }
+});
+
+  /* ---------- Math helpers ---------- */
+  const fmt = n => (n>0?"+":"") + Number(n).toFixed(2);
+  function vertexConvert(p, d=0.012){ return p / (1 - d*p); }
+  function roundTo(val, step){ return Math.round(val/step)*step; }
+  function ceilTo(val, step){ return Math.ceil(val/step)*step; } // round UP
+  function nearlyEq(a,b,tol=1e-9){ return Math.abs(a-b) <= tol; }
+
+  const VALID_TORIC_STEPS = [-0.75,-1.25,-1.75,-2.25,-2.75,-3.25,-3.75,-4.25,-4.75,-5.25,-5.75];
+  function roundToricUpValid(cyl){
+    // Round up toward zero to the nearest allowed toric step
+    const m = Math.abs(cyl);
+    let best = VALID_TORIC_STEPS[0]; // -0.75
+    for (const s of VALID_TORIC_STEPS) {
+      if (Math.abs(s) <= m + 1e-9) best = s;
+      else break;
+    }
+    return best;
+  }
+  function sphericalEquivalentCL(sph, cyl){
+    // SE of the *CL*, then round UP to nearest 0.25 step
+    return ceilTo(sph + (cyl/2), 0.25);
+  }
+/* ---------- Mobile-safe parsing helpers ---------- */
+function parseQuarter(val) {
+  if (val === '' || val == null) return 0;
+  const n = Number(val);
+  if (!isFinite(n)) return 0;
+  return Math.round(n / 0.25) * 0.25;   // round to 0.25 steps
+}
+
+function parseCyl(val) {
+  if (val === '' || val == null) return 0;
+  let n = Number(val);
+  if (!isFinite(n)) return 0;
+  if (n > 0) n = -n;                    // force negative for CYL
+  return Math.round(n / 0.25) * 0.25;   // round to 0.25 steps
+}
+
+function parseAxis(val) {
+  let n = Math.round(Number(val));
+  if (!isFinite(n) || n < 1) n = 180;   // fallback
+  if (n > 180) n = 180;
+  return n;
+}
+ /* ---------- Eye processing (vertex + cyl triage, mobile-safe) ---------- */
+function processEye(sphIn, cylIn, axisIn){
+  // ✅ Mobile-safe normalization
+  const sph = parseQuarter(sphIn);   // SPH: ±, rounded to 0.25
+  const cyl = parseCyl(cylIn);       // CYL: always negative, rounded to 0.25
+  const axisRaw = parseAxis(axisIn); // AXIS: clamp 1–180
+
+  // Vertex conversions (unchanged logic)
+  const convSph = vertexConvert(sph);
+  const convTot = vertexConvert(sph + cyl);
+  let convCyl = roundTo(convTot - convSph, 0.25);
+
+  // Axis rounding (unchanged logic)
+  const axis_display = Math.round(axisRaw/10)*10 || 180;
+  const axis_store   = Math.round(axisRaw/5)*5  || 180;
+
+  if (convCyl > -0.75 + 1e-9) {
+    // Spherical outcome
+    const extra = (nearlyEq(convCyl, -0.50)) ? -0.25 : 0;
+    const finalSph = roundTo(convSph + extra, 0.25);
+    return { sph: finalSph, cyl: 0, axis_display: 180, axis_store: 180 };
+  } else {
+    // Toric outcome
+    const finalSph = roundTo(convSph, 0.25);
+    const finalCyl = roundToricUpValid(convCyl);
+    return { sph: finalSph, cyl: finalCyl, axis_display, axis_store };
+  }
+}
+
+  /* ---------- Brand helpers ---------- */
+  function sphereStepForBrand(brand, sph){
+    if (brand.sphereSteps) {
+      const blk = brand.sphereSteps.find(b => sph >= Math.min(...b.range) - 1e-9 && sph <= Math.max(...b.range) + 1e-9);
+      if (blk) return blk.step;
+    }
+    return 0.25;
+  }
+  function sphereInRange(brand, sph){
+    if (!brand.sphere) return true;
+    const {min, max, min2, max2} = brand.sphere;
+    const inPrimary = (min==null || sph >= min - 1e-9) && (max==null || sph <= max + 1e-9);
+    if (inPrimary) return true;
+    if (min2!=null && max2!=null) return (sph >= min2 - 1e-9 && sph <= max2 + 1e-9);
+    return false;
+  }
+  function sphereAllowed(brand, sph){
+    if (brand.excludePlano && Math.abs(sph) < 1e-9) return false;
+    if (brand.excludePowers && brand.excludePowers.some(p => Math.abs(p - sph) < 1e-9)) return false;
+    return true;
+  }
+  function isFiveGrid(axes){
+    if (!axes || axes.length<2) return false;
+    for (let i=1;i<axes.length;i++){ if ((axes[i]-axes[i-1]) !== 5) return false; }
+    return true;
+  }
+  function normalizeAxis(a) {
+    return (a === 0 ? 180 : a);
+  }
+
+  /* ---------- Complex toric group resolver (prefer stricter) ---------- */
+  function resolveComplexGroup(brand, sph, cyl){
+    if (!brand.complexGroups) return null;
+    const candidates = [];
+    for (const g of brand.complexGroups) {
+      const lo = Math.min(g.min, g.max), hi = Math.max(g.min, g.max);
+      if (sph + 1e-9 < lo || sph - 1e-9 > hi) continue;
+      for (const key of Object.keys(g.cylAxes)) {
+        const list = key.split(",").map(Number);
+        if (list.some(v => nearlyEq(v, cyl))) {
+          const step = g.step ?? 0.25;
+          const width = hi - lo;
+          candidates.push({ step, axes: g.cylAxes[key], range:[lo,hi], width });
+        }
+      }
+    }
+    if (!candidates.length) return null;
+    // Prefer stricter (larger step), then narrower range
+    candidates.sort((a,b)=> (b.step - a.step) || (a.width - b.width));
+    return candidates[0];
+  }
+
+  /* ---------- Multifocal recommendation ---------- */
+  function parseAdd(value){ return typeof value==='string' ? Number(value.replace('+','')) : Number(value||0); }
+  function ceil025(x){ return ceilTo(Number(x), 0.25); }
+
+  function mfRecommend(brand, add, dominantEye, side, baseSE){
+    if (!brand.multifocal) return { ok:false, reason:"No MF design" };
+    const addVal = parseAdd(add);
+    const addQuarter = !!brand.multifocal.addQuarter; // Alcon MF
+
+    if (brand.multifocal.fitRules && Array.isArray(brand.multifocal.fitRules)) {
+      const rule = brand.multifocal.fitRules.find(r =>
+        (r.addMin==null || addVal >= r.addMin) && (r.addMax==null || addVal <= r.addMax)
+      );
+      if (!rule) return { ok:false, reason:"ADD not supported" };
+      let se = ceil025(baseSE);
+      if (addQuarter) se = ceil025(se + 0.25);
+      return { ok:true, sph: se, design: side===dominantEye ? (rule.dominant||"D") : (rule.nonDominant||"N") };
+    }
+    return { ok:false, reason:"MF rules missing" };
+  }
+
+  /* ---------- Sphere rounding helpers (try all blocks; round UP) ---------- */
+  function normRange(range){
+    if (!range) return [-Infinity, +Infinity];
+    return [Math.min(...range), Math.max(...range)];
+  }
+
+  // Return the upward-rounded candidate within [lo,hi]; null if impossible
+  function roundUpCandidate(val, step, lo, hi){
+    // If the value is above the window (e.g., higher than hi), cannot round up inside this window
+    if (val > hi + 1e-9) return null;
+
+    // Usual upward rounding (toward +∞)
+    let n = Math.ceil(val / step) * step;
+
+    // Clamp to the window
+    if (n < lo - 1e-9) n = lo;
+    if (n > hi + 1e-9) return null;
+
+    // Must be >= original (true "upward" movement)
+    if (n < val - 1e-9) return null;
+
+    return Number(n.toFixed(2));
+  }
+
+  function pickOrderSphere(brand, desiredSph, forcedStep=null, forcedRange=null){
+      const sphere = brand.sphere || {};
+      const globalLo = sphere.min ?? -Infinity;
+      const globalHi = sphere.max ?? +Infinity;
+    
+      const candidates = [];
+    
+      function pushCandidate(step, lo, hi){
+        const r = roundUpCandidate(desiredSph, step, lo, hi);
+        if (r==null) return;
+        const delta = r - desiredSph;
+    
+        // ✅ only allow exact matches or +0.25D upward shifts
+        if (delta > 0.26) return;
+    
+        if (!sphereInRange(brand, r)) return;
+        if (!sphereAllowed(brand, r)) return;
+        candidates.push({ r, delta, step, lo, hi });
+      }
+    
+      if (forcedStep || forcedRange) {
+        const [lo, hi] = forcedRange ? normRange(forcedRange) : [globalLo, globalHi];
+        pushCandidate(forcedStep || sphereStepForBrand(brand, desiredSph), lo, hi);
+      } else if (Array.isArray(brand.sphereSteps) && brand.sphereSteps.length > 0) {
+        for (const blk of brand.sphereSteps) {
+          const [lo, hi] = normRange(blk.range);
+          pushCandidate(blk.step, lo, hi);
+        }
+      } else {
+        pushCandidate(sphereStepForBrand(brand, desiredSph), globalLo, globalHi);
+      }
+    
+      if (!candidates.length) {
+        return { sph: desiredSph, ok:false, step: null, lo: globalLo, hi: globalHi };
+      }
+    
+      // Choose smallest delta
+      candidates.sort((a,b)=> (a.delta - b.delta) || (b.step - a.step));
+      const best = candidates[0];
+      return { sph: best.r, ok:true, step: best.step, lo: best.lo, hi: best.hi };
+}
+      
+  /* ---------- Matching engine ---------- */
+  function matchBrand(brand, eye, add, dominant, side){
+    const mfMode = (!!dominant && parseAdd(add) > 0);
+
+    // MF gating
+    if (mfMode) {
+      if (!brand.type.toLowerCase().includes("multifocal")) 
+        return { level:"red", reason:"Multifocal required" };
+    } else {
+      if (brand.type.toLowerCase().includes("multifocal")) 
+        return { level:"red", reason:"No ADD/dominant provided" };
+    }
+
+    const needsToric = eye.cyl !== 0;
+    if (needsToric && brand.type === "Spherical") 
+      return { level:"red", reason:"Has cylinder; spherical not applicable" };
+    if (!needsToric && (brand.type === "Toric" || brand.type.toLowerCase().includes("toric")))
+      return { level:"red", reason:"No cylinder; toric not applicable" };
+
+    let notes = [];
+    let compromise = false;
+
+    /* ----- Multifocal flow ----- */
+    if (brand.type.toLowerCase().includes("multifocal")) {
+      if (brand.type.toLowerCase().includes("toric")) {
+        // Toric MF: respect group's step/window if present
+        const blk = resolveComplexGroup(brand, eye.sph, eye.cyl);
+        const pick = blk 
+          ? pickOrderSphere(brand, eye.sph, blk.step, blk.range) 
+          : pickOrderSphere(brand, eye.sph);
+        const orderSph = pick.sph;
+        if (!pick.ok) return { level:"red", reason:"Sphere not available" };
+        if (!nearlyEq(orderSph, eye.sph)) 
+          notes.push(`SPH rounded up from ${fmt(eye.sph)} to ${fmt(orderSph)}`);
+
+        // Axis resolution
+        let axisToOrder = null;
+        if (blk) {
+          if (!(blk.axes.includes(eye.axis_store) || blk.axes.includes(eye.axis_display)))
+            return { level:"red", reason:"Axis/CYL not available" };
+          axisToOrder = blk.axes.includes(eye.axis_store) 
+            ? eye.axis_store 
+            : eye.axis_display;
+        } else if (brand.toric) {
+          if (!brand.toric.cyls.some(c => nearlyEq(c, eye.cyl))) 
+            return { level:"red", reason:"CYL not available" };
+          const axes = brand.toric.axes || [];
+          if (isFiveGrid(axes)) {
+            const axisNorm = normalizeAxis(eye.axis_store);
+            if (!axes.includes(axisNorm)) return { level:"red", reason:"Axis not available" };
+            axisToOrder = axisNorm;
+          } else {
+            const axisNorm = normalizeAxis(eye.axis_display);
+            if (!axes.includes(axisNorm)) return { level:"red", reason:"Axis not available" };
+            axisToOrder = axisNorm;
+          }
+        } else {
+          return { level:"red", reason:"No toric powers" };
+        }
+
+        const se = sphericalEquivalentCL(eye.sph, eye.cyl);
+        const mf = mfRecommend(brand, add, dominant, side, se);
+        if (!mf.ok) return { level:"red", reason: mf.reason };
+
+        // ✅ Always treat true toric MF as GREEN (perfect match)
+        return { 
+          level: "green", 
+          sph: orderSph, 
+          cyl: eye.cyl, 
+          axis: axisToOrder, 
+          design: mf.design, 
+          notes: notes.length ? notes.join("; ") : "Perfect toric multifocal match"
+        };
+      } else {
+        // Spherical MF: use SE then round UP to a valid brand power
+        const seBase = sphericalEquivalentCL(eye.sph, eye.cyl);
+        if (eye.cyl <= -0.75 + 1e-9) 
+          notes.push("Used SE; consider toric MF option");
+
+        const pick = pickOrderSphere(brand, seBase);
+        const orderSph = pick.sph;
+        if (!pick.ok) return { level:"red", reason:"Sphere not available" };
+        if (!nearlyEq(orderSph, seBase)) { 
+          compromise = true; 
+          notes.push(`SPH rounded up from ${fmt(seBase)} to ${fmt(orderSph)}`); 
+        }
+
+        const mf = mfRecommend(brand, add, dominant, side, orderSph);
+        if (!mf.ok) return { level:"red", reason: mf.reason };
+
+        // ⚠️ Downgrade spherical MF (if cyl was present originally) to ORANGE
+        const level = (eye.cyl !== 0) ? "orange" : (compromise ? "orange" : "green");
+
+        return { 
+          level, 
+          sph: mf.sph, 
+          cyl: 0, 
+          axis: 180, 
+          design: mf.design, 
+          notes: notes.join("; ") 
+        };
+      }
+    }
+
+    /* ----- Non-MF flow ----- */
+    if (needsToric) {
+      const blk = resolveComplexGroup(brand, eye.sph, eye.cyl);
+      const pick = blk 
+        ? pickOrderSphere(brand, eye.sph, blk.step, blk.range) 
+        : pickOrderSphere(brand, eye.sph);
+      const orderSph = pick.sph;
+      if (!pick.ok) return { level:"red", reason:"Sphere not available" };
+      if (!nearlyEq(orderSph, eye.sph)) { 
+        compromise = true; 
+        notes.push(`SPH rounded up from ${fmt(eye.sph)} to ${fmt(orderSph)}`); 
+      }
+
+      let axisToOrder = null;
+      if (blk) {
+        if (!(blk.axes.includes(eye.axis_store) || blk.axes.includes(eye.axis_display)))
+          return { level:"red", reason:"Axis/CYL not available" };
+        axisToOrder = blk.axes.includes(eye.axis_store) 
+          ? eye.axis_store 
+          : eye.axis_display;
+      } else if (brand.toric) {
+        if (!brand.toric.cyls.some(c => nearlyEq(c, eye.cyl))) 
+          return { level:"red", reason:"CYL not available" };
+        const axes = brand.toric.axes || [];
+        if (isFiveGrid(axes)) {
+          if (!axes.includes(eye.axis_store)) return { level:"red", reason:"Axis not available" };
+          axisToOrder = eye.axis_store;
+        } else {
+          if (!axes.includes(eye.axis_display)) return { level:"red", reason:"Axis not available" };
+          axisToOrder = eye.axis_display;
+        }
+      } else {
+        return { level:"red", reason:"No toric powers" };
+      }
+
+      return { 
+        level: compromise?"orange":"green", 
+        sph: orderSph, 
+        cyl: eye.cyl, 
+        axis: axisToOrder, 
+        notes: notes.join("; ") 
+      };
+    }
+
+    // Spherical (non-MF)
+    const pick = pickOrderSphere(brand, eye.sph);
+    const orderSph = pick.sph;
+    if (!pick.ok) return { level:"red", reason:"Sphere not available" };
+    if (!nearlyEq(orderSph, eye.sph)) { 
+      compromise = true; 
+      notes.push(`SPH rounded up from ${fmt(eye.sph)} to ${fmt(orderSph)}`); 
+    }
+
+    return { 
+      level: compromise?"orange":"green", 
+      sph: orderSph, 
+      cyl: 0, 
+      axis: 180, 
+      notes: notes.join("; ") 
+    };
+  }
+// --- Reset button clears results and filters ---
+document.getElementById("resetBtn").addEventListener("click", () => {
+  // Clear right/left eye summary lines
+  ["rFinal","lFinal","rSE","lSE"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "";
+  });
+
+  // Clear brand match sections + summary
+  ["rBrands","lBrands","summaryList"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = "";
+  });
+
+  // Remove the entire paired matches section if it exists
+  const pairs = document.getElementById("pairsSection");
+  if (pairs) pairs.remove();
+
+  // Reset filters back to "All"
+  ["filterAvailability","filterBrand","filterModality","filterCompany"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+});
+
+  </script>
+
+ <!-- ==========================================================
+   PART D: RENDERING, FILTERS & FORM HANDLERS
+   (UI refresh + family pairing of all valid combos + info toggles
+    + toric MF priority + MF-only disclaimer + MF downgrade logic)
+   ========================================================== -->
+<script>
+  /* ---------- Availability helpers ---------- */
+  const LABEL = { green:"PERFECT MATCH", orange:"SLIGHT MODIFICATION", red:"NOT IN RANGE" };
+  const RANK  = { green:0, orange:1, red:2 };
+  const LEVEL_TINT = { green: "tint-green", orange: "tint-orange", red: "tint-red" };
+  const LEVEL_PILL = { green: "green", orange: "orange", red: "red" };
+  const LEVEL_ICON = { green: "✅", orange: "⚠️", red: "❌" };
+/* ---------- Custom company order ---------- */
+const COMPANY_ORDER = {
+  "CooperVision": 1,
+  "Alcon": 2,
+  "J&J Vision": 3,
+  "Bausch + Lomb": 4
+};
+  function companyClass(company){
+    const c = (company||"").toLowerCase();
+    if (c.includes("cooper")) return "company-cooper";
+    if (c.includes("alcon"))  return "company-alcon";
+    if (c.includes("j&j") || c.includes("acuvue")) return "company-jnj";
+    if (c.includes("bausch")) return "company-bal";
+    return "";
+  }
+
+  /* ---------- Type priority (toric MF first, then MF, then toric, then spherical) ---------- */
+  function typePriority(type){
+    const t = (type||"").toLowerCase();
+    if (t.includes("multifocal") && t.includes("toric")) return 0; // highest
+    if (t.includes("multifocal")) return 1;
+    if (t.includes("toric")) return 2;
+    return 3; // spherical
+  }
+
+  /* ---------- Brand family normalizer (pair variants) ---------- */
+  function normalizeBrandName(name){
+    if (!name) return "";
+    let n = name.toLowerCase();
+    n = n
+      .replace(/\bfor astigmatism\b/g, "")
+      .replace(/\b(astigmatism)\b/g, "")
+      .replace(/\btoric\b/g, "")
+      .replace(/\bmultifocal\b/g, "")
+      .replace(/\bmf\b/g, "")
+      .replace(/\bfor presbyopia\b/g, "")
+      .replace(/\bfor presbyopes\b/g, "")
+      .replace(/\bhd\b/g, "")
+      .replace(/\bplus hydraglyde\b/g, "")
+      .replace(/\b1[\s-]*day\b/g, " 1 day")
+      .replace(/\(.*?\)/g, ""); // strip parentheticals like "(monthly)"
+    n = n.replace(/[^a-z0-9]+/g, " ").trim();
+    return n;
+  }
+  function cleanBrandName(name){
+    return String(name||"").replace(/\(.*?\)/g, "").trim();
+  }
+  function isMFType(type){ return (type||"").toLowerCase().includes("multifocal"); }
+  function isToricType(type){ return (type||"").toLowerCase().includes("toric"); }
+
+  /* ---------- Display-level logic (MF downgrade if toric script -> spherical MF) ---------- */
+  function displayLevelForItem(item){
+    // Base level from engine
+    let lvl = item.result.level;
+
+    // If this is a multifocal item, and the input had cylinder, but this item is spherical MF,
+    // downgrade to orange (slight modification) for display.
+    const isMF = isMFType(item.meta.type);
+    const isToricMF = isMF && isToricType(item.meta.type);
+    const hadCyl = Number(item.originalCyl || 0) !== 0;
+
+    if (isMF && !isToricMF && hadCyl && lvl === "green") {
+      lvl = "orange";
+    }
+    return lvl;
+  }
+
+  /* ---------- Card DOM builder (MF-only spherical-equivalent warning) ---------- */
+  function buildCard(item){
+    const { meta, result, originalCyl } = item;
+
+    const dispLevel = displayLevelForItem(item);
+    const tint = LEVEL_TINT[dispLevel] || "";
+    const pill = LEVEL_PILL[dispLevel] || "green";
+    const icon = LEVEL_ICON[dispLevel] || "✅";
+    const compCls = companyClass(meta.company);
+
+    const isMF = isMFType(meta.type);
+    const isToricMF = isMF && isToricType(meta.type);
+    const needsWarning = isMF && !isToricMF && (Number(originalCyl)||0) !== 0;
+
+    const card = document.createElement("div");
+    card.className = `brand-card ${tint} ${compCls}`;
+    card.innerHTML = `
+      <div class="card-accent"></div>
+      <div class="card-head">
+        <div class="company-line">
+          <span class="company-label">${meta.company}</span>
+          <span class="modality-label">${meta.modality}${meta.type ? " · " + meta.type : ""}</span>
+        </div>
+        <div><span class="pill ${pill}">${LABEL[dispLevel]}</span></div>
+      </div>
+      <div class="brand-title">${cleanBrandName(meta.name)}</div>
+      <div class="rx-line">${formatRx(result)}</div>
+      ${needsWarning ? `<div class="subtle">⚠️ Spherical equivalents used, Consider a Toric option if available</div>` : ""}
+      <div class="info-row">
+        <span class="subtle">${icon}</span>
+        <button class="info-btn" type="button" data-toggle="info">Info</button>
+      </div>
+      <div class="info-body">
+        ${result.notes ? `<div>• ${escapeHtml(result.notes)}</div>` : ""}
+        ${result.reason ? `<div>• ${escapeHtml(result.reason)}</div>` : ""}
+        ${(!result.notes && !result.reason) ? `<div class="subtle">No additional notes.</div>` : ""}
+      </div>
+    `;
+    return card;
+  }
+
+  function formatRx(r){
+    let s = `SPH ${fmt(r.sph)}`;
+    if (r.cyl && r.cyl !== 0) s += `, CYL ${fmt(r.cyl)}, AXIS ${r.axis}`;
+    if (r.design) s += ` [${r.design}]`;
+    return s;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  /* ---------- Rendering: standard lists (toric MF prioritized; uses display-level) ---------- */
+  function renderList(containerId, items){
+    const el = document.getElementById(containerId);
+    el.innerHTML = "";
+    items
+      .slice() // do not mutate incoming array
+      .sort((a,b)=> {
+        const aLvl = displayLevelForItem(a);
+        const bLvl = displayLevelForItem(b);
+        const rankDiff = (RANK[aLvl] - RANK[bLvl]);
+        if (rankDiff !== 0) return rankDiff;
+        const typeDiff = typePriority(a.meta.type) - typePriority(b.meta.type);
+        if (typeDiff !== 0) return typeDiff;
+        const aOrder = COMPANY_ORDER[a.meta.company] || 99;
+        const bOrder = COMPANY_ORDER[b.meta.company] || 99;
+        if (aOrder !== bOrder) return aOrder - bOrder;
+        return cleanBrandName(a.meta.name).localeCompare(cleanBrandName(b.meta.name));
+      })
+      .forEach(item => {
+        el.appendChild(buildCard(item));
+      });
+  }
+
+  /* ---------- Rendering: paired cards (all types; toric MF prioritized + MF-only warning) ---------- */
+function ensurePairsSection(hasPairs){
+  let sec = document.getElementById("pairsSection");
+  const grid = document.querySelector(".results-grid");
+  if (hasPairs) {
+    if (!sec) {
+      sec = document.createElement("div");
+      sec.id = "pairsSection";
+      sec.innerHTML = `<h2>Paired Matches (R + L)</h2><div id="pairsHost" class="mf-pairs"></div>`;
+      grid.parentNode.insertBefore(sec, grid);
+    }
+  } else if (sec) {
+    sec.remove();
+  }
+}
+
+function renderPaired(pairs){
+  ensurePairsSection(pairs.length > 0);
+  const host = document.getElementById("pairsHost");
+  if (!host) return;
+  host.innerHTML = "";
+
+  pairs
+    .slice()
+    .sort((a,b)=>{
+      const rankDiff = RANK[a.level] - RANK[b.level];
+      if (rankDiff !== 0) return rankDiff;
+      const typeDiff = typePriority(a.meta.type) - typePriority(b.meta.type);
+      if (typeDiff !== 0) return typeDiff;
+
+      // ✅ Company order override (Cooper → Alcon → J&J → B&L)
+      const aOrder = COMPANY_ORDER[a.meta.company] || 99;
+      const bOrder = COMPANY_ORDER[b.meta.company] || 99;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+
+      return cleanBrandName(a.brandTitle || a.meta.name)
+             .localeCompare(cleanBrandName(b.brandTitle || b.meta.name));
+    })
+    .forEach(p => {
+      const tint = LEVEL_TINT[p.level] || "";
+      const pill = LEVEL_PILL[p.level] || "green";
+      const icon = LEVEL_ICON[p.level] || "✅";
+      const compCls = companyClass(p.meta.company);
+
+      // ✅ Build modality + type string
+      let typeLabel;
+      if (p.r.meta.type === p.l.meta.type) {
+        typeLabel = [p.meta.modality, p.r.meta.type].filter(Boolean).join(" • ");
+      } else {
+        typeLabel = [p.meta.modality, `${p.r.meta.type} (R)`, `${p.l.meta.type} (L)`]
+          .filter(Boolean)
+          .join(" • ");
+      }
+
+      const card = document.createElement("div");
+      card.className = `brand-card tint-${pill} ${compCls} mf-pair-card`;
+
+      card.innerHTML = `
+        <div class="card-accent"></div>
+        <div class="card-head">
+          <div class="company-line">
+            <span class="company-label">${p.meta.company || ""}</span>
+            <span class="modality-label">${typeLabel}</span>
+          </div>
+          <span class="pill ${pill}">${icon} ${p.level.toUpperCase()}</span>
+        </div>
+        <div class="brand-title">${p.brandTitle}</div>
+        <div class="pair-grid">
+          <div>
+            <div class="eye-chip">R</div>
+            <div class="rx-line">
+              SPH ${fmt(p.r.result.sph)}
+              ${p.r.result.cyl !== 0 ? `, CYL ${fmt(p.r.result.cyl)}, AXIS ${p.r.result.axis}` : ""}
+            </div>
+            ${p.r.result.design ? `<div class="subtle">Design: ${p.r.result.design}</div>` : ""}
+            ${p.r.result.notes ? `<div class="subtle">${p.r.result.notes}</div>` : ""}
+          </div>
+          <div>
+            <div class="eye-chip">L</div>
+            <div class="rx-line">
+              SPH ${fmt(p.l.result.sph)}
+              ${p.l.result.cyl !== 0 ? `, CYL ${fmt(p.l.result.cyl)}, AXIS ${p.l.result.axis}` : ""}
+            </div>
+            ${p.l.result.design ? `<div class="subtle">Design: ${p.l.result.design}</div>` : ""}
+            ${p.l.result.notes ? `<div class="subtle">${p.l.result.notes}</div>` : ""}
+          </div>
+        </div>
+        ${p.reason ? `<div class="subtle">${p.reason}</div>` : ""}
+      `;
+      host.appendChild(card);
+    });
+}
+
+  /* ---------- Info toggle ---------- */
+  function attachInfoToggle(root){
+    root.addEventListener("click", (e)=>{
+      const btn = e.target.closest("[data-toggle='info']");
+      if (!btn) return;
+      const body = btn.parentElement.nextElementSibling;
+      if (!body || !body.classList.contains("info-body")) return;
+      body.classList.toggle("open");
+    });
+  }
+  attachInfoToggle(document);
+
+  /* ---------- Summary (count from column lists to avoid double counting pairs) ---------- */
+  function renderSummary(fromColumnItems){
+    let perfect=0, slight=0, notin=0;
+    for (const it of fromColumnItems) {
+      const lvl = it.level || displayLevelForItem(it) || it.result?.level;
+      if (lvl === "green") perfect++;
+      else if (lvl === "orange") slight++;
+      else if (lvl === "red") notin++;
+    }
+    let bar = document.getElementById("resultsSummary");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "resultsSummary";
+      bar.className = "results-summary";
+      const form = document.getElementById("calcForm");
+      form.parentNode.insertBefore(bar, document.querySelector(".results-grid"));
+    }
+    bar.textContent = `${perfect} perfect match${perfect!==1?"es":""} · ${slight} slight modification${slight!==1?"s":""} · ${notin} not in range`;
+  }
+
+  /* ---------- Helpers for pair meta ---------- */
+  function pickDisplayMeta(metaA, metaB){
+    // Choose meta with higher type priority; fallback by modality then name
+    const items = [metaA, metaB].filter(Boolean);
+    items.sort((a,b)=>{
+      const td = typePriority(a.type) - typePriority(b.type);
+      if (td !== 0) return td;
+      const md = (a.modality||"").localeCompare(b.modality||"");
+      if (md !== 0) return md;
+      return cleanBrandName(a.name).localeCompare(cleanBrandName(b.name));
+    });
+    return items[0] || metaA || metaB;
+  }
+
+  function pairLevel(metaType, rItem, lItem){
+    // Base level: red filtered earlier; if any orange -> orange else green
+    let base = (rItem.result.level === "orange" || lItem.result.level === "orange") ? "orange" : "green";
+
+    // MF downgrade on mixed MF types: if pair is MF but only one eye toric -> orange
+    const rMF = isMFType(rItem.meta.type), rToric = isToricType(rItem.meta.type);
+    const lMF = isMFType(lItem.meta.type), lToric = isToricType(lItem.meta.type);
+    const pairIsMF = isMFType(metaType);
+    if (pairIsMF) {
+      const oneToricOneSphMF = (rMF && lMF) && (rToric !== lToric);
+      if (oneToricOneSphMF && base === "green") base = "orange";
+    }
+    return base;
+  }
+
+/* ---------- Family key (with Biofinity grouping) ---------- */
+function familyKey(meta) {
+  const company = meta.company || "";
+  let base = meta.family || meta.name || "";
+
+  // Biofinity override: group all Biofinity variants
+  if (base.toLowerCase().includes("biofinity")) {
+    base = "Biofinity";
+  } else {
+    // fallback: normalize other brand names to group correctly
+    base = normalizeBrandName(base);
+  }
+
+  return company + "||" + base;
+}
+
+/* ---------- Pairing engine (brand family; create ALL valid R×L combos) ---------- */
+function pairByFamilyAllCombos(rItems, lItems){
+  // Group by family
+  const rMap = new Map();
+  const lMap = new Map();
+
+  for (const it of rItems) {
+    const key = familyKey(it.meta);   // ✅ use normaliser
+    if (!rMap.has(key)) rMap.set(key, []);
+    rMap.get(key).push(it);
+  }
+  for (const it of lItems) {
+    const key = familyKey(it.meta);   // ✅ use normaliser
+    if (!lMap.has(key)) lMap.set(key, []);
+    lMap.get(key).push(it);
+  }
+
+  const pairs = [];
+
+  // For each family present in both sides, create all valid combos (exclude reds)
+  for (const [key, rList] of rMap.entries()) {
+    if (!lMap.has(key)) continue;
+    const lList = lMap.get(key);
+
+    for (const r of rList) {
+      if (r.result.level === "red") continue;
+      for (const l of lList) {
+        if (l.result.level === "red") continue;
+
+        // Pair-level meta: choose the variant with higher type priority
+        const meta = pickDisplayMeta(r.meta, l.meta);
+
+        // Pair-level label: if names differ, show both; else show the one
+        const rName = cleanBrandName(r.meta.name);
+        const lName = cleanBrandName(l.meta.name);
+        const brandTitle = (rName === lName) ? rName : `${rName} (R) + ${lName} (L)`;
+
+        // --- Special case: MF + Toric MF in the same family ---
+        if (
+          (r.meta.type.toLowerCase().includes("multifocal") && l.meta.type.toLowerCase().includes("toric mf")) ||
+          (l.meta.type.toLowerCase().includes("multifocal") && r.meta.type.toLowerCase().includes("toric mf"))
+        ) {
+          pairs.push({
+            meta,
+            r,
+            l,
+            level: "green",
+            brandTitle,
+            reason: "Perfect multifocal pair (spherical + toric)"
+          });
+          continue; // skip normal downgrade checks
+        }
+
+        // --- Normal family pairing logic ---
+        let level = "green";
+        let reason = "Perfect match";
+
+        if (r.result.level === "orange" || l.result.level === "orange") {
+          level = "orange";
+          reason = "One eye requires compromise";
+        }
+
+        pairs.push({ meta, r, l, level, brandTitle, reason });
+      }
+    }
+  }
+
+  return pairs;
+}
+
+  /* ---------- Form submit & auto-recalc on filter ---------- */
+document.getElementById("calcForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  launchConfetti();
+  const fd = new FormData(e.target);
+
+  const addVal = (fd.get("add")||"").replace("+","");
+  const add = addVal ? Number(addVal) : 0;
+  const dominant = fd.get("dominant") || "";
+
+  // Process eyes
+  const rEye = processEye(fd.get("r_sph"), fd.get("r_cyl"), fd.get("r_axis"));
+  const lEye = processEye(fd.get("l_sph"), fd.get("l_cyl"), fd.get("l_axis"));
+
+  // Show summary CLs (pre-brand)
+  const rFinal = (rEye.cyl===0) ? `Final CL: SPH ${fmt(rEye.sph)}`
+                : `Final CL: SPH ${fmt(rEye.sph)}, CYL ${fmt(rEye.cyl)}, AXIS ${rEye.axis_display}`;
+  const lFinal = (lEye.cyl===0) ? `Final CL: SPH ${fmt(lEye.sph)}`
+                : `Final CL: SPH ${fmt(lEye.sph)}, CYL ${fmt(lEye.cyl)}, AXIS ${lEye.axis_display}`;
+  document.getElementById("rFinal").textContent = rFinal;
+  document.getElementById("lFinal").textContent = lFinal;
+  document.getElementById("rSE").textContent    = `Spherical Equivalent (CL): ${fmt(sphericalEquivalentCL(rEye.sph, rEye.cyl))}`;
+  document.getElementById("lSE").textContent    = `Spherical Equivalent (CL): ${fmt(sphericalEquivalentCL(lEye.sph, lEye.cyl))}`;
+
+  // Filters
+  const availF = document.getElementById("filterAvailability").value;
+  const brandF = document.getElementById("filterBrand").value;
+  const modalityF = document.getElementById("filterModality").value;
+  const companyF = document.getElementById("filterCompany").value;
+
+  const rResults = [];
+  const lResults = [];
+
+  // Build results with metadata (apply ALL filters here)
+  brands.forEach(b => {
+    const brandLabel = `${b.company} - ${b.name}`;
+
+    if (brandF && brandF !== brandLabel) return;
+    if (modalityF && modalityF !== b.modality) return;
+    if (companyF && companyF !== b.company) return;
+
+    const meta = { company: b.company, name: b.name, modality: b.modality, type: b.type };
+    const r = matchBrand(b, rEye, add, dominant, "R");
+    const l = matchBrand(b, lEye, add, dominant, "L");
+
+    const rItem = { brand: brandLabel, meta, result: r, originalCyl: rEye.cyl };
+    const lItem = { brand: brandLabel, meta, result: l, originalCyl: lEye.cyl };
+
+    if (!availF || availF === r.level) rResults.push(rItem);
+    if (!availF || availF === l.level) lResults.push(lItem);
+  });
+
+  // Build ALL valid family pairings
+  const pairs = pairByFamilyAllCombos(rResults, lResults);
+
+  // Track paired families
+  const pairedSet = new Set(pairs.map(p => familyKey(p.meta)));
+
+  // Leftover solo matches
+  const rSolo = rResults.filter(it => !pairedSet.has(familyKey(it.meta)));
+  const lSolo = lResults.filter(it => !pairedSet.has(familyKey(it.meta)));
+
+  // Render paired section (above)
+  renderPaired(pairs);
+
+  // Render solo lists
+  renderList("rBrands", rSolo);
+  renderList("lBrands", lSolo);
+
+  // Summary: only counts what’s visible (pairs + solos)
+  const summaryItems = [
+    ...pairs.map(p => ({ brand: p.brandTitle || `${p.meta.company} - ${p.meta.name}`, meta: p.meta, result: { level: p.level } })), 
+    ...rSolo, 
+    ...lSolo
+  ];
+  renderSummary(summaryItems);
+});
+
+  // Auto-recalc on filter change
+  ["filterAvailability","filterBrand","filterModality","filterCompany"].forEach(id=>{
+    document.getElementById(id).addEventListener("change", ()=>{
+      document.getElementById("calcForm").requestSubmit();
+    });
+  });
+</script>
+</body>
+</html>
+
