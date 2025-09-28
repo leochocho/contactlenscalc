@@ -1455,31 +1455,42 @@ document.getElementById("calcBtn").addEventListener("click", (e) => {
   }
 
   /* ---------- Eye processing (vertex + cyl triage) ---------- */
-  function processEye(sphIn, cylIn, axisIn){
-    const sph = (sphIn===''||sphIn==null) ? 0 : Number(sphIn);
-    const cyl = (cylIn===''||cylIn==null) ? 0 : Number(cylIn);
-    const axisRaw = (axisIn===''||axisIn==null) ? 0 : Number(axisIn);
+function processEye(sphIn, cylIn, axisIn){
+  const sph = (sphIn===''||sphIn==null) ? 0 : Number(sphIn);
+  const cyl = (cylIn===''||cylIn==null) ? 0 : Number(cylIn);
+  const axisRaw = (axisIn===''||axisIn==null) ? 0 : Number(axisIn);
 
-    const convSph = vertexConvert(sph);
-    const convTot = vertexConvert(sph + cyl);
-    let convCyl = roundTo(convTot - convSph, 0.25);
+  const convSph = vertexConvert(sph);
+  const convTot = vertexConvert(sph + cyl);
+  let convCyl = roundTo(convTot - convSph, 0.25);
 
-    // Axis rounding: display 10°, store 5°
-    const axis_display = Math.round(axisRaw/10)*10 || 180;
-    const axis_store   = Math.round(axisRaw/5)*5 || 180;
+  // Axis rounding: display 10°, store 5°
+  const axis_display = Math.round(axisRaw/10)*10 || 180;
+  const axis_store   = Math.round(axisRaw/5)*5 || 180;
 
-    if (convCyl > -0.75 + 1e-9) {
-      // Spherical outcome
-      const extra = (nearlyEq(convCyl, -0.50)) ? -0.25 : 0;
-      const finalSph = roundTo(convSph + extra, 0.25);
-      return { sph: finalSph, cyl: 0, axis_display: 180, axis_store: 180 };
+  if (convCyl > -0.75 + 1e-9) {
+    // Spherical outcome
+    const extra = (nearlyEq(convCyl, -0.50)) ? -0.25 : 0;
+    const finalSph = roundTo(convSph + extra, 0.25);
+    return { sph: finalSph, cyl: 0, axis_display: 180, axis_store: 180 };
+  } else {
+    // Toric outcome
+    const finalSph = roundTo(convSph, 0.25);
+
+    // Check if cyl is beyond valid toric steps
+    const minValid = Math.min(...VALID_TORIC_STEPS); // e.g. -5.75
+    let finalCyl;
+    if (convCyl < minValid) {
+      // Way out of range → keep actual cyl (rounded to 0.25)
+      finalCyl = roundTo(convCyl, 0.25);
     } else {
-      // Toric outcome
-      const finalSph = roundTo(convSph, 0.25);
-      const finalCyl = roundToricUpValid(convCyl); // enforce valid toric steps
-      return { sph: finalSph, cyl: finalCyl, axis_display, axis_store };
+      // Within range → snap to nearest valid step
+      finalCyl = roundToricUpValid(convCyl);
     }
+
+    return { sph: finalSph, cyl: finalCyl, axis_display, axis_store };
   }
+}
 
   /* ---------- Brand helpers ---------- */
   function sphereStepForBrand(brand, sph){
