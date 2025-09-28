@@ -1,3 +1,17 @@
+<!-- 
+  Contact Lens Calculator
+  © 2025 Leo Cho. All rights reserved.
+
+  This project is proprietary and may not be copied, modified, 
+  or redistributed without permission.
+
+  DISCLAIMER:
+  This tool is intended for informational and educational purposes only.
+  It should not replace professional clinical judgment or regulatory guidelines. 
+  Lens availability and parameters are based on a reference database and may not be exhaustive.
+  Clinicians must verify lens specifications and suitability before prescribing.
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +22,7 @@
   <!-- Inter Font -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <style>
+   <style>
       :root {
         --fg: #111;
         --muted: #666;
@@ -203,47 +217,29 @@
         color: var(--muted);
       }
 
-      /* ====== 📱 Mobile-Friendly Results Layout ====== */
+      /* ====== 📱 Mobile-Friendly Tweaks ====== */
       @media (max-width: 700px) {
-        .eye-grid {
-          flex-direction: column; /* inputs stack vertically */
-        }
-        .results-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr; /* keep R + L side by side */
+        .eye-grid, .results-grid {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: wrap;
           gap: 16px;
-        }
-        .result-col { 
-          min-width: 0; /* prevents horizontal scrolling */
-        }
       }
 
+      .eye-col, .result-col {
+        flex: 1 1 50%;   /* Each takes half the width */
+        min-width: 160px;
+       }
+     }
       @media (max-width: 500px) {
-        .row { 
-          flex-direction: column; 
-          align-items: flex-start; 
-        }
-        .row label { 
-          min-width: auto; 
-          margin-bottom: 4px; 
-        }
-        input[type="number"], 
-        input[type="text"], 
-        select { 
-          width: 100%; 
-        }
+        .row { flex-direction: column; align-items: flex-start; }
+        .row label { min-width: auto; margin-bottom: 4px; }
+        input[type="number"], select { width: 100%; }
         h1 { font-size: 22px; }
         h2 { font-size: 16px; }
         button { width: 100%; }
-
-        .results-grid {
-          grid-template-columns: 1fr 1fr; /* still 2 columns, tighter gap */
-          gap: 12px;
-        }
-        .brand-card { padding: 8px 10px; }
-        .brand-title { font-size: 15px; }
       }
-  </style>
+    </style>
 </head>
 <body>
   <h1>Spectacle to Contact Lens Calculator Tool</h1>
@@ -254,9 +250,13 @@
       <legend>Right Eye</legend>
       <div class="row">
         <label>SPH</label>
-        <input name="r_sph" type="number" step="0.25" class="step025" inputmode="decimal" />
+        <input name="r_sph" list="sphOptions" class="step025" inputmode="decimal" />
+        <datalist id="sphOptions"></datalist>
+
         <label>CYL</label>
-        <input name="r_cyl" type="text" class="cyl-input" inputmode="decimal" autocomplete="off" />
+        <input name="r_cyl" list="cylOptions" class="cyl-input" inputmode="decimal" />
+        <datalist id="cylOptions"></datalist>
+
         <label>AXIS</label>
         <input name="r_axis" type="number" min="1" max="180" step="1" class="axis" inputmode="numeric" />
       </div>
@@ -268,9 +268,13 @@
       <legend>Left Eye</legend>
       <div class="row">
         <label>SPH</label>
-        <input name="l_sph" type="number" step="0.25" class="step025" inputmode="decimal" />
+        <input name="l_sph" list="sphOptions" class="step025" inputmode="decimal" />
+        <!-- Reuse sphOptions datalist -->
+
         <label>CYL</label>
-        <input name="l_cyl" type="text" class="cyl-input" inputmode="decimal" autocomplete="off" />
+        <input name="l_cyl" list="cylOptions" class="cyl-input" inputmode="decimal" />
+        <!-- Reuse cylOptions datalist -->
+
         <label>AXIS</label>
         <input name="l_axis" type="number" min="1" max="180" step="1" class="axis" inputmode="numeric" />
       </div>
@@ -278,7 +282,6 @@
       <div id="lSE" class="se"></div>
     </fieldset>
   </div>
-</form>
 
   <fieldset class="mf-row">
     <legend>Multifocal</legend>
@@ -1450,56 +1453,33 @@ document.getElementById("calcBtn").addEventListener("click", (e) => {
     // SE of the *CL*, then round UP to nearest 0.25 step
     return ceilTo(sph + (cyl/2), 0.25);
   }
-/* ---------- Mobile-safe parsing helpers ---------- */
-function parseQuarter(val) {
-  if (val === '' || val == null) return 0;
-  const n = Number(val);
-  if (!isFinite(n)) return 0;
-  return Math.round(n / 0.25) * 0.25;   // round to 0.25 steps
-}
 
-function parseCyl(val) {
-  if (val === '' || val == null) return 0;
-  let n = Number(val);
-  if (!isFinite(n)) return 0;
-  if (n > 0) n = -n;                    // force negative for CYL
-  return Math.round(n / 0.25) * 0.25;   // round to 0.25 steps
-}
+  /* ---------- Eye processing (vertex + cyl triage) ---------- */
+  function processEye(sphIn, cylIn, axisIn){
+    const sph = (sphIn===''||sphIn==null) ? 0 : Number(sphIn);
+    const cyl = (cylIn===''||cylIn==null) ? 0 : Number(cylIn);
+    const axisRaw = (axisIn===''||axisIn==null) ? 0 : Number(axisIn);
 
-function parseAxis(val) {
-  let n = Math.round(Number(val));
-  if (!isFinite(n) || n < 1) n = 180;   // fallback
-  if (n > 180) n = 180;
-  return n;
-}
- /* ---------- Eye processing (vertex + cyl triage, mobile-safe) ---------- */
-function processEye(sphIn, cylIn, axisIn){
-  // ✅ Mobile-safe normalization
-  const sph = parseQuarter(sphIn);   // SPH: ±, rounded to 0.25
-  const cyl = parseCyl(cylIn);       // CYL: always negative, rounded to 0.25
-  const axisRaw = parseAxis(axisIn); // AXIS: clamp 1–180
+    const convSph = vertexConvert(sph);
+    const convTot = vertexConvert(sph + cyl);
+    let convCyl = roundTo(convTot - convSph, 0.25);
 
-  // Vertex conversions (unchanged logic)
-  const convSph = vertexConvert(sph);
-  const convTot = vertexConvert(sph + cyl);
-  let convCyl = roundTo(convTot - convSph, 0.25);
+    // Axis rounding: display 10°, store 5°
+    const axis_display = Math.round(axisRaw/10)*10 || 180;
+    const axis_store   = Math.round(axisRaw/5)*5 || 180;
 
-  // Axis rounding (unchanged logic)
-  const axis_display = Math.round(axisRaw/10)*10 || 180;
-  const axis_store   = Math.round(axisRaw/5)*5  || 180;
-
-  if (convCyl > -0.75 + 1e-9) {
-    // Spherical outcome
-    const extra = (nearlyEq(convCyl, -0.50)) ? -0.25 : 0;
-    const finalSph = roundTo(convSph + extra, 0.25);
-    return { sph: finalSph, cyl: 0, axis_display: 180, axis_store: 180 };
-  } else {
-    // Toric outcome
-    const finalSph = roundTo(convSph, 0.25);
-    const finalCyl = roundToricUpValid(convCyl);
-    return { sph: finalSph, cyl: finalCyl, axis_display, axis_store };
+    if (convCyl > -0.75 + 1e-9) {
+      // Spherical outcome
+      const extra = (nearlyEq(convCyl, -0.50)) ? -0.25 : 0;
+      const finalSph = roundTo(convSph + extra, 0.25);
+      return { sph: finalSph, cyl: 0, axis_display: 180, axis_store: 180 };
+    } else {
+      // Toric outcome
+      const finalSph = roundTo(convSph, 0.25);
+      const finalCyl = roundToricUpValid(convCyl); // enforce valid toric steps
+      return { sph: finalSph, cyl: finalCyl, axis_display, axis_store };
+    }
   }
-}
 
   /* ---------- Brand helpers ---------- */
   function sphereStepForBrand(brand, sph){
@@ -2310,7 +2290,28 @@ document.getElementById("calcForm").addEventListener("submit", function(e){
       document.getElementById("calcForm").requestSubmit();
     });
   });
+
+  // ===============================
+  // Generate SPH & CYL datalist options
+  // ===============================
+  function populateOptions(id, start, end, step, prefixPlus=false) {
+    const list = document.getElementById(id);
+    for (let v = start; v <= end+0.0001; v += step) {
+      let value = v.toFixed(2);
+      if (prefixPlus && v > 0) value = "+" + value;
+      const option = document.createElement("option");
+      option.value = value;
+      list.appendChild(option);
+    }
+  }
+
+  // SPH: -30.00 to +30.00, step 0.25
+  populateOptions("sphOptions", -30, 30, 0.25, true);
+
+  // CYL: -10.00 to -0.75, step 0.25
+  populateOptions("cylOptions", -10, -0.75, 0.25, false);
 </script>
 </body>
 </html>
+
 
